@@ -1,0 +1,2665 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Pikmin Flower Bloom Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-left: #65c6db;
+      --bg-mid: #53a98d;
+      --bg-right: #387544;
+      --card-bg: #ffffff;
+      --input-bg: #e7e9ec;
+      --text-main: #1f2933;
+      --text-muted: #7b8794;
+      --accent: #4caf50;
+      --accent-dark: #388e3c;
+      --error: #e53935;
+      --error-bg: #ffebee;
+      --shadow-card: 0 22px 50px rgba(17, 54, 42, 0.22), 0 6px 16px rgba(17, 54, 42, 0.1);
+    }
+
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100dvh;
+  font-family: ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'PingFang HK', 'Microsoft JhengHei', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--text-main);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+body {
+  background: linear-gradient(125deg, var(--bg-left) 0%, var(--bg-mid) 52%, var(--bg-right) 100%);
+  transition: background 0.9s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+}
+
+/* Ambient theme shifts per stage */
+body.theme-intro {
+  --bg-left: #67c4d6;
+  --bg-mid: #56aa8b;
+  --bg-right: #387447;
+  --accent: #4caf50;
+  --accent-dark: #388e3c;
+}
+body.theme-white {
+  --bg-left: #6bc8dc;
+  --bg-mid: #58ad92;
+  --bg-right: #397848;
+  --accent: #56ab61;
+  --accent-dark: #3d8b48;
+}
+body.theme-yellow {
+  --bg-left: #6ecfd6;
+  --bg-mid: #74b87e;
+  --bg-right: #4f8a3d;
+  --accent: #f0b429;
+  --accent-dark: #d49611;
+}
+body.theme-red {
+  --bg-left: #68c2cf;
+  --bg-mid: #5aa382;
+  --bg-right: #3d7548;
+  --accent: #e85d56;
+  --accent-dark: #c93f38;
+}
+body.theme-blue {
+  --bg-left: #56b9e0;
+  --bg-mid: #479e96;
+  --bg-right: #2f7052;
+  --accent: #3b9ae1;
+  --accent-dark: #2577b8;
+}
+body.theme-win {
+  --bg-left: #5ec9d9;
+  --bg-mid: #5db883;
+  --bg-right: #3b8249;
+}
+
+/* Fullscreen Particle Canvas */
+#fxCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* Soft sunlight bokeh */
+.bokeh-layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bokeh {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 70%);
+  animation: floatBokeh linear infinite;
+}
+
+@keyframes floatBokeh {
+  0% { transform: translateY(0) translateX(0) scale(1); opacity: 0.35; }
+  50% { transform: translateY(-28px) translateX(16px) scale(1.08); opacity: 0.6; }
+  100% { transform: translateY(0) translateX(0) scale(1); opacity: 0.35; }
+}
+
+/* Rolling meadow hills at bottom */
+.meadow-bg {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 120px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.45;
+}
+
+/* ==========================================
+   Starting Page: Captain's Handwritten Letter
+   ========================================== */
+.letter-stage {
+  width: 100%;
+  max-width: 480px;
+  position: relative;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 12px 0;
+}
+
+.letter-paper {
+  width: 100%;
+  position: relative;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 33px,
+      rgba(168, 139, 98, 0.16) 33px,
+      rgba(168, 139, 98, 0.16) 34px
+    ),
+    linear-gradient(160deg, #fffdf5 0%, #fbf3dc 58%, #f4e6c2 100%);
+  border: 1.5px solid #e6d5ad;
+  border-radius: 18px;
+  padding: 36px 30px 30px;
+  box-shadow:
+    0 24px 52px rgba(15, 45, 33, 0.28),
+    0 6px 16px rgba(15, 45, 33, 0.12),
+    inset 0 0 38px rgba(196, 160, 102, 0.18);
+  transform: rotate(-0.8deg);
+  animation: letterEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.letter-paper::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.5deg);
+  width: 104px;
+  height: 26px;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(2px);
+}
+
+.letter-stage.letter-exit .letter-paper {
+  animation: letterFoldOut 0.48s cubic-bezier(0.55, 0.05, 0.67, 0.19) forwards;
+}
+
+@keyframes letterEnter {
+  0% { opacity: 0; transform: translateY(34px) scale(0.94) rotate(-2.5deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(-0.8deg); }
+}
+
+@keyframes letterFoldOut {
+  0% { opacity: 1; transform: translateY(0) scale(1) rotate(-0.8deg); }
+  100% { opacity: 0; transform: translateY(-38px) scale(0.88) rotate(2deg); }
+}
+
+.letter-stamp {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f87171 0%, #dc2626 65%, #991b1b 100%);
+  box-shadow: 0 4px 10px rgba(153, 27, 27, 0.32), inset 0 0 0 3px rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(10deg);
+}
+
+.letter-body {
+  font-family: 'Caveat', 'Bradley Hand', 'Segoe Print', 'Chalkboard SE', cursive;
+  color: #3e2f1c;
+  font-size: clamp(23px, 5.8vw, 29px);
+  font-weight: 600;
+  line-height: 1.38;
+  letter-spacing: 0.01em;
+  text-align: left;
+  margin: 6px 0 26px;
+}
+
+.letter-body p {
+  margin: 0 0 16px;
+}
+
+.letter-body .letter-greeting {
+  font-size: clamp(27px, 6.4vw, 33px);
+  font-weight: 700;
+  color: #2f2213;
+  margin-bottom: 14px;
+}
+
+.letter-body .letter-signoff {
+  margin-top: 18px;
+  margin-bottom: 4px;
+}
+
+.letter-body .letter-signature {
+  font-size: clamp(27px, 6.4vw, 33px);
+  font-weight: 700;
+  color: #2e5d34;
+  margin-bottom: 0;
+}
+
+.start-btn-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.start-btn {
+  width: 100%;
+  max-width: 260px;
+  min-height: 54px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #52b758 0%, #2f8543 100%);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 10px 22px rgba(34, 102, 52, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+}
+
+.start-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 14px 28px rgba(34, 102, 52, 0.4);
+}
+
+.start-btn:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+/* ==========================================
+   Floating 3D Cartoon Fruits / Jelly Layer
+   ========================================== */
+.floating-items-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  overflow: hidden;
+  transition: opacity 0.45s ease;
+}
+
+.floating-items-layer.hidden-layer {
+  opacity: 0;
+}
+
+.float-item {
+  position: absolute;
+  width: var(--item-size, 64px);
+  height: var(--item-size, 64px);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1), top 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+}
+
+.float-item-motion {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  animation: gentleDrift var(--drift-dur, 4.4s) ease-in-out var(--drift-delay, 0s) infinite;
+}
+
+@keyframes gentleDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(var(--rot-a, -5deg));
+  }
+  50% {
+    transform: translate3d(var(--drift-x, 5px), var(--drift-y, -11px), 0) rotate(var(--rot-b, 6deg));
+  }
+}
+
+.float-item-visual {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 8px 12px rgba(10, 42, 32, 0.24));
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
+}
+
+.float-item.tapped .float-item-visual {
+  animation: itemBoing 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes itemBoing {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.26) rotate(-8deg); }
+  65% { transform: scale(0.92) rotate(6deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+/* Jelly Morph Animation (on 6th hint click) */
+.float-item.morph-jelly .float-item-visual {
+  animation: jellyMorph 0.68s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes jellyMorph {
+  0% { transform: scale(1) rotate(0deg); }
+  28% { transform: scale(0.42, 1.35) rotate(-14deg); filter: brightness(1.35) drop-shadow(0 0 18px rgba(255,255,255,0.9)); }
+  60% { transform: scale(1.24, 0.84) rotate(8deg); }
+  82% { transform: scale(0.95, 1.06) rotate(-3deg); }
+  100% { transform: scale(1, 1) rotate(0deg); }
+}
+
+/* Jelly Hint Pulse Animation (7th+ hint clicks: bouncy glow only, no letters) */
+.float-item.jelly-pulse .float-item-visual {
+  animation: jellyHintPulse 0.85s ease-in-out 3;
+}
+
+@keyframes jellyHintPulse {
+  0%, 100% {
+    transform: scale(1, 1) rotate(0deg);
+    filter: drop-shadow(0 8px 12px rgba(10, 42, 32, 0.24));
+  }
+  25% {
+    transform: scale(1.22, 0.86) rotate(-7deg);
+    filter: drop-shadow(0 0 22px rgba(255, 245, 160, 0.98)) drop-shadow(0 0 10px #ffffff) brightness(1.22);
+  }
+  55% {
+    transform: scale(0.9, 1.18) rotate(6deg);
+    filter: drop-shadow(0 0 26px rgba(255, 236, 120, 1)) drop-shadow(0 0 12px #ffffff) brightness(1.28);
+  }
+  80% {
+    transform: scale(1.06, 0.96) rotate(-2deg);
+    filter: drop-shadow(0 0 14px rgba(255, 248, 190, 0.82)) brightness(1.1);
+  }
+}
+
+/* 5-Level Breathing Glow Effect (3 seconds) */
+.float-item.breath-lvl-1 .float-item-visual {
+  animation: breathGlow1 1.0s ease-in-out 3;
+}
+.float-item.breath-lvl-2 .float-item-visual {
+  animation: breathGlow2 0.92s ease-in-out 3;
+}
+.float-item.breath-lvl-3 .float-item-visual {
+  animation: breathGlow3 0.84s ease-in-out 3.5;
+}
+.float-item.breath-lvl-4 .float-item-visual {
+  animation: breathGlow4 0.75s ease-in-out 4;
+}
+.float-item.breath-lvl-5 .float-item-visual {
+  animation: breathGlow5 0.6s ease-in-out 5;
+}
+
+@keyframes breathGlow1 {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 8px 12px rgba(10, 42, 32, 0.24)); }
+  50% { transform: scale(1.08); filter: drop-shadow(0 0 10px rgba(255, 255, 220, 0.72)) brightness(1.08); }
+}
+@keyframes breathGlow2 {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 8px 12px rgba(10, 42, 32, 0.24)); }
+  50% { transform: scale(1.14); filter: drop-shadow(0 0 16px rgba(255, 250, 185, 0.88)) drop-shadow(0 0 6px #ffffff) brightness(1.14); }
+}
+@keyframes breathGlow3 {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 8px 12px rgba(10, 42, 32, 0.24)); }
+  50% { transform: scale(1.2); filter: drop-shadow(0 0 22px rgba(255, 245, 150, 0.96)) drop-shadow(0 0 10px #ffffff) brightness(1.2); }
+}
+@keyframes breathGlow4 {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 8px 12px rgba(10, 42, 32, 0.24)); }
+  50% { transform: scale(1.27); filter: drop-shadow(0 0 28px rgba(255, 236, 110, 1)) drop-shadow(0 0 14px #ffffff) brightness(1.28); }
+}
+@keyframes breathGlow5 {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 8px 12px rgba(10, 42, 32, 0.24)); }
+  50% { transform: scale(1.34); filter: drop-shadow(0 0 34px rgba(255, 230, 90, 1)) drop-shadow(0 0 18px #ffffff) brightness(1.38); }
+}
+
+/* Top bar: progress buds + left hint button + right sound toggle */
+.top-bar {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 20px;
+  z-index: 15;
+  pointer-events: none;
+}
+
+.progress-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  padding: 7px 14px;
+  border-radius: 999px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  pointer-events: auto;
+}
+
+.bud-slot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+}
+
+.bud-slot.active {
+  background: rgba(255, 255, 255, 0.92);
+  transform: scale(1.16);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.35);
+}
+
+.bud-slot.done {
+  background: #ffffff;
+  transform: scale(1.06);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+
+.bud-slot svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bud-slot.done svg {
+  animation: popBloom 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes popBloom {
+  0% { transform: scale(0.3) rotate(-30deg); }
+  65% { transform: scale(1.3) rotate(10deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+/* Top-Left Hint Button */
+.hint-btn {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: 16px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.26);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  z-index: 25;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+}
+
+.hint-btn:hover {
+  background: rgba(255, 255, 255, 0.36);
+  transform: translateY(-1px);
+}
+
+.hint-btn:active {
+  transform: scale(0.92);
+}
+
+.hint-btn.jelly-unlocked {
+  background: linear-gradient(135deg, rgba(255, 240, 175, 0.42), rgba(255, 200, 145, 0.42));
+  border-color: rgba(255, 245, 190, 0.85);
+  box-shadow: 0 6px 18px rgba(255, 220, 110, 0.28);
+}
+
+.hint-btn.pulse-tap {
+  animation: hintTapPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes hintTapPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); box-shadow: 0 0 18px rgba(255, 248, 175, 0.8); }
+  100% { transform: scale(1); }
+}
+
+.sound-btn {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 25;
+  transition: transform 0.2s ease, background 0.2s ease;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.sound-btn:active {
+  transform: scale(0.92);
+}
+
+/* Main Stage */
+.stage {
+  width: 100%;
+  max-width: 430px;
+  position: relative;
+  z-index: 10;
+  margin-top: 74px;
+  margin-bottom: 24px;
+}
+
+/* IG-Style Question Card */
+.quiz-card {
+  position: relative;
+  background: var(--card-bg);
+  border-radius: 28px;
+  padding: 64px 26px 26px;
+  box-shadow: var(--shadow-card);
+  text-align: center;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+}
+
+.quiz-card.card-enter {
+  animation: cardEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.quiz-card.card-exit {
+  animation: cardExit 0.38s ease forwards;
+}
+
+.quiz-card.shake {
+  animation: cardShake 0.52s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes cardEnter {
+  0% { opacity: 0; transform: translateY(26px) scale(0.94); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes cardExit {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-22px) scale(0.95); }
+}
+
+@keyframes cardShake {
+  0%, 100% { transform: translateX(0); }
+  14% { transform: translateX(-11px) rotate(-1deg); }
+  28% { transform: translateX(10px) rotate(1deg); }
+  44% { transform: translateX(-8px) rotate(-0.6deg); }
+  60% { transform: translateX(6px) rotate(0.6deg); }
+  78% { transform: translateX(-3px); }
+}
+
+/* Top Peeking Pikmin Avatar */
+.pikmin-avatar {
+  position: absolute;
+  top: -62px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgba(17, 54, 42, 0.16), 0 0 0 5px rgba(255, 255, 255, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  z-index: 5;
+}
+
+.pikmin-avatar-inner {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #f5fcf9 0%, #d8f0e4 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  position: relative;
+  overflow: visible;
+}
+
+.pikmin-figure-wrap {
+  width: 96px;
+  height: 140px;
+  margin-bottom: -4px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition: transform 0.3s ease;
+  animation: pikminIdle 2.6s ease-in-out infinite;
+  filter: drop-shadow(0 6px 8px rgba(15, 45, 32, 0.2));
+}
+
+.pikmin-figure-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@keyframes pikminIdle {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(1.6deg); }
+}
+
+.pikmin-figure-wrap.happy {
+  animation: pikminJump 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+
+@keyframes pikminJump {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-16px) scale(1.06) rotate(-4deg); }
+  70% { transform: translateY(-6px) scale(1.03) rotate(4deg); }
+}
+
+.pikmin-figure-wrap.confused {
+  animation: pikminWobble 0.45s ease-in-out 2;
+}
+
+@keyframes pikminWobble {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-11deg) translateX(-3px); }
+  75% { transform: rotate(11deg) translateX(3px); }
+}
+
+.sweat-drop {
+  position: absolute;
+  top: 10px;
+  right: 4px;
+  font-size: 20px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sweat-drop.show {
+  animation: sweatPop 0.9s ease forwards;
+}
+
+@keyframes sweatPop {
+  0% { opacity: 0; transform: translateY(-6px) scale(0.5); }
+  30% { opacity: 1; transform: translateY(0) scale(1.1); }
+  100% { opacity: 0; transform: translateY(12px) scale(0.8); }
+}
+
+/* Question Tag & Text */
+.question-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-dark);
+  background: rgba(76, 175, 80, 0.12);
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+.question-text {
+  font-size: clamp(21px, 5.4vw, 27px);
+  font-weight: 700;
+  line-height: 1.35;
+  color: #161e26;
+  margin: 0 0 22px;
+  letter-spacing: -0.01em;
+}
+
+.color-word {
+  position: relative;
+  display: inline-block;
+  padding: 0 4px;
+  z-index: 1;
+}
+
+.color-word::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 8px;
+  border-radius: 6px;
+  z-index: -1;
+  opacity: 0.45;
+}
+
+.cw-white::after { background: #cbd5e1; }
+.cw-yellow::after { background: #fcd34d; }
+.cw-red::after { background: #f87171; }
+.cw-blue::after { background: #60a5fa; }
+
+/* Input Area */
+.answer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.answer-input {
+  width: 100%;
+  min-height: 56px;
+  padding: 13px 18px;
+  font-size: 18px;
+  font-weight: 600;
+  font-family: inherit;
+  text-align: center;
+  color: #1f2933;
+  background: var(--input-bg);
+  border: 2.5px solid transparent;
+  border-radius: 16px;
+  outline: none;
+  transition: all 0.25s ease;
+}
+
+.answer-input::placeholder {
+  color: #8b95a1;
+  font-weight: 500;
+}
+
+.answer-input:focus {
+  background: #f4f6f8;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.16);
+}
+
+.answer-input.input-error {
+  background: #fff5f5;
+  border-color: var(--error);
+  box-shadow: 0 0 0 4px rgba(229, 57, 53, 0.16);
+}
+
+.answer-input.input-success {
+  background: #f0fdf4;
+  border-color: #22c55e;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
+}
+
+/* Submit Button */
+.submit-btn {
+  width: 100%;
+  min-height: 52px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 8px 20px rgba(40, 110, 58, 0.26);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(40, 110, 58, 0.32);
+}
+
+.submit-btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.submit-btn:disabled {
+  opacity: 0.7;
+  cursor: default;
+  transform: none;
+}
+
+/* Feedback Banner */
+.feedback-box {
+  min-height: 26px;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feedback-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: 14px;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  opacity: 0;
+  transform: translateY(6px) scale(0.95);
+  transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.feedback-pill.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.feedback-pill.error {
+  background: var(--error-bg);
+  color: #c62828;
+  border: 1.5px solid #ffcdd2;
+}
+
+.feedback-pill.success {
+  background: #e8f5e9;
+  color: #2e7d32;
+  border: 1.5px solid #c8e6c9;
+}
+
+/* Victory Screen */
+.victory-view {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 4px 6px;
+}
+
+.victory-view.show {
+  display: flex;
+  animation: cardEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.squad-parade {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  margin: -54px 0 14px;
+}
+
+.parade-pikmin {
+  width: 78px;
+  height: 118px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: paradeBounce 1.25s ease-in-out infinite;
+  filter: drop-shadow(0 6px 8px rgba(15, 45, 32, 0.18));
+}
+
+.parade-pikmin img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.parade-pikmin:nth-child(2) { animation-delay: 0.15s; }
+.parade-pikmin:nth-child(3) { animation-delay: 0.3s; }
+.parade-pikmin:nth-child(4) { animation-delay: 0.45s; }
+
+@keyframes paradeBounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  45% { transform: translateY(-12px) rotate(-3.5deg); }
+  75% { transform: translateY(-4px) rotate(3deg); }
+}
+
+.victory-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #fef08a 0%, #fde047 100%);
+  color: #854d0e;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 12px rgba(234, 179, 8, 0.3);
+}
+
+.victory-message {
+  font-size: clamp(22px, 5.5vw, 27px);
+  font-weight: 800;
+  color: #161e26;
+  line-height: 1.45;
+  margin: 0 0 18px;
+}
+
+/* Strikethrough "kmi" inside "pikmin" so "pin" stands out cleanly */
+.strike-kmi {
+  text-decoration: line-through;
+  text-decoration-color: #ef4444;
+  text-decoration-thickness: 3px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.pikmin-code-card {
+  width: 100%;
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border: 2px dashed #34d399;
+  border-radius: 20px;
+  padding: 16px 20px;
+  margin-bottom: 22px;
+}
+
+.pikmin-code-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #047857;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+}
+
+.pikmin-code-number {
+  font-size: 46px;
+  font-weight: 900;
+  color: #065f46;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  text-shadow: 0 3px 0 rgba(255, 255, 255, 0.9);
+}
+
+.replay-btn {
+  background: transparent;
+  border: 2px solid #cbd5e1;
+  color: #475569;
+  padding: 11px 24px;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.replay-btn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #1e293b;
+}
+
+.replay-btn:active {
+  transform: scale(0.96);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Mobile spacing adjustments */
+@media (max-width: 480px) {
+  .letter-paper {
+    padding: 32px 22px 26px;
+  }
+  .letter-stamp {
+    width: 46px;
+    height: 46px;
+    top: 14px;
+    right: 14px;
+  }
+  .stage {
+    max-width: 340px;
+    margin-top: 66px;
+    margin-bottom: 20px;
+  }
+  .quiz-card {
+    padding: 56px 18px 22px;
+    border-radius: 24px;
+  }
+  .pikmin-avatar {
+    width: 96px;
+    height: 96px;
+    top: -54px;
+  }
+  .pikmin-avatar-inner {
+    width: 84px;
+    height: 84px;
+  }
+  .pikmin-figure-wrap {
+    width: 84px;
+    height: 124px;
+  }
+  .parade-pikmin {
+    width: 64px;
+    height: 96px;
+  }
+  .hint-btn {
+    padding: 0 11px;
+    font-size: 13px;
+  }
+}
+
+
+  </style>
+</head>
+<body class="theme-intro">
+
+
+  <!-- Ambient Bokeh Background -->
+
+
+  <div class="bokeh-layer" id="bokehLayer"></div>
+
+
+  <!-- Rolling Meadow Silhouette -->
+
+
+  <svg class="meadow-bg" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#1e5631" fill-opacity="0.55" d="M0,96 C240,145 480,35 720,88 C960,140 1200,45 1440,90 L1440,160 L0,160 Z"></path>
+    <path fill="#154024" fill-opacity="0.45" d="M0,128 C320,70 620,155 960,108 C1180,78 1340,115 1440,128 L1440,160 L0,160 Z"></path>
+  </svg>
+
+
+  <!-- Floating 3D Cartoon Fruits / Jelly Background Layer -->
+
+
+  <div class="floating-items-layer hidden-layer" id="floatingItemsLayer" aria-hidden="true"></div>
+
+
+  <!-- Fullscreen Celebration / Petal Particle Canvas -->
+
+
+<canvas id="fxCanvas"></canvas>
+
+  <!-- Top-Left Hint Button (hidden on starting page) -->
+
+
+  <button class="hint-btn hidden" id="hintBtn" type="button" aria-label="Hint" title="Hint">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18h6"></path>
+      <path d="M10 22h4"></path>
+      <path d="M12 2a7 7 0 0 0-4 12.7V16a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-1.3A7 7 0 0 0 12 2z"></path>
+    </svg>
+    <span>Hint</span>
+  </button>
+
+
+  <!-- Top Progress Bar (hidden on starting page) -->
+
+
+  <div class="top-bar hidden" id="topBar">
+    <div class="progress-pill" id="progressPill" aria-label="Quiz Progress"></div>
+  </div>
+
+
+  <!-- Sound Toggle Button -->
+
+
+  <button class="sound-btn" id="soundBtn" type="button" aria-label="Toggle Sound" title="Sound On/Off">
+    <svg id="soundIconOn" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+    </svg>
+    <svg id="soundIconOff" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <line x1="23" y1="9" x2="17" y2="15"></line>
+      <line x1="17" y1="9" x2="23" y2="15"></line>
+    </svg>
+  </button>
+
+
+  <!-- Starting Page: Captain's Handwritten Letter -->
+
+
+  <section class="letter-stage" id="letterStage" aria-label="Captain's Letter">
+    <div class="letter-paper">
+      <div class="letter-stamp" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 32 32">
+          <path d="M16 26 V13" stroke="#fef2f2" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M16 14 C10 12 8 6 13 4 C16 6 17 10 16 14 Z" fill="#fef2f2"/>
+          <path d="M16 14 C22 12 24 6 19 4 C16 6 15 10 16 14 Z" fill="#fecaca"/>
+        </svg>
+      </div>
+
+
+  <div class="letter-body">
+    <p class="letter-greeting">Dear Pikmin,</p>
+    <p>I am currently out of town. To ensure that you won't be hungry today, I am sending you to expeditions on the Podium (P floor) to collect fruits. Collect all the fruits, come back and bloom up!</p>
+    <p class="letter-signoff">Love,</p>
+    <p class="letter-signature">Your captain</p>
+  </div>
+
+  <div class="start-btn-wrap">
+    <button type="button" class="start-btn" id="startBtn">
+      <span>Start</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14"></path>
+        <path d="m12 5 7 7-7 7"></path>
+      </svg>
+    </button>
+  </div>
+</div>
+
+
+  </section>
+
+
+  <!-- Main Quiz Card Stage (hidden until Start is pressed) -->
+
+
+  <main class="stage hidden" id="mainStage">
+    <section class="quiz-card card-enter" id="quizCard">
+
+
+  <!-- Peeking Pikmin Medallion (Top Center) -->
+  <div class="pikmin-avatar" id="pikminAvatar">
+    <div class="pikmin-avatar-inner">
+      <div class="pikmin-figure-wrap" id="pikminCharacter"></div>
+      <span class="sweat-drop" id="sweatDrop">💧</span>
+    </div>
+  </div>
+
+  <!-- Quiz Content View -->
+  <div id="quizView">
+    <div class="question-step" id="questionStep">Flower 1 of 4</div>
+    <h1 class="question-text" id="questionText"></h1>
+
+    <form class="answer-form" id="answerForm" autocomplete="off">
+      <div class="input-wrapper">
+        <input
+          type="text"
+          id="answerInput"
+          class="answer-input"
+          placeholder="輸入內容......"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="send"
+          aria-label="Flower answer input"
+        />
+      </div>
+      <button type="submit" class="submit-btn" id="submitBtn">
+        <span>Submit</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14"></path>
+          <path d="m12 5 7 7-7 7"></path>
+        </svg>
+      </button>
+    </form>
+
+    <div class="feedback-box" aria-live="polite">
+      <div class="feedback-pill" id="feedbackPill"></div>
+    </div>
+  </div>
+
+  <!-- Final Victory View -->
+  <div class="victory-view" id="victoryView">
+    <div class="squad-parade" id="squadParade"></div>
+    <div class="victory-badge">✨ All Flowers Bloomed ✨</div>
+    <h1 class="victory-message">
+      Congratulations. This is the pi<del class="strike-kmi">kmi</del>n: 165
+    </h1>
+
+    <div class="pikmin-code-card">
+      <div class="pikmin-code-label">Secret Code</div>
+      <div class="pikmin-code-number">165</div>
+    </div>
+
+    <button type="button" class="replay-btn" id="replayBtn">Play Again</button>
+  </div>
+
+</section>
+
+
+  </main>
+
+
+  <script>
+    /* ==========================================================
+       OPTIONAL: 官方皮克敏去背 PNG 自訂區
+       如果你有獨立嘅白/黃/紅/藍皮克敏去背 PNG 檔，
+       可以直接將檔名（例如 './white-pikmin.png'）填入下面；
+       留空時會自動顯示依官方比例重繪嘅 3D 質感皮克敏。
+       ========================================================== */
+    const CUSTOM_PIKMIN_IMAGES = {
+      white: '',
+      yellow: '',
+      red: '',
+      blue: ''
+    };
+
+    /* ============================
+       1. Quiz Data & Configuration
+       ============================ */
+    const QUESTIONS = [
+      {
+        id: 'white',
+        stepLabel: 'Flower 1 of 4',
+        questionHTML: 'What is the <span class="color-word cw-white">white</span> flower blooming today?',
+        answer: 'bellflower',
+        displayFlower: 'Bellflower',
+        themeClass: 'theme-white',
+        petalColors: ['#ffffff', '#f1f5f9', '#d1fae5', '#bbf7d0'],
+        pikminType: 'white',
+        fruitType: 'melon'
+      },
+      {
+        id: 'yellow',
+        stepLabel: 'Flower 2 of 4',
+        questionHTML: 'What is the <span class="color-word cw-yellow">yellow</span> flower blooming today?',
+        answer: 'sunflower',
+        displayFlower: 'Sunflower',
+        themeClass: 'theme-yellow',
+        petalColors: ['#fde047', '#facc15', '#fb923c', '#fef9c3'],
+        pikminType: 'yellow',
+        fruitType: 'pineapple'
+      },
+      {
+        id: 'red',
+        stepLabel: 'Flower 3 of 4',
+        questionHTML: 'What is the <span class="color-word cw-red">red</span> flower blooming today?',
+        answer: 'rose',
+        displayFlower: 'Rose',
+        themeClass: 'theme-red',
+        petalColors: ['#f87171', '#ef4444', '#fb7185', '#fecdd3'],
+        pikminType: 'red',
+        fruitType: 'peach'
+      },
+      {
+        id: 'blue',
+        stepLabel: 'Flower 4 of 4',
+        questionHTML: 'What is the <span class="color-word cw-blue">blue</span> flower blooming today?',
+        answer: 'lily',
+        displayFlower: 'Lily',
+        themeClass: 'theme-blue',
+        petalColors: ['#a78bfa', '#c084fc', '#60a5fa', '#e9d5ff'],
+        pikminType: 'blue',
+        fruitType: 'grape'
+      }
+    ];
+
+    /* ==========================================
+       2. 3D Cartoon Fruits & 3D Jelly Cup SVGs
+       ========================================== */
+    let svgUidCounter = 0;
+    function nextUid(prefix) {
+      svgUidCounter += 1;
+      return `${prefix}_${svgUidCounter}`;
+    }
+
+    function get3DFruitSVG(fruitType) {
+      const uid = nextUid(fruitType);
+
+      // White: 3D Cartoon White Honeydew / Musk Melon (蜜瓜)
+      if (fruitType === 'melon') {
+        return `<svg viewBox="0 0 100 100" width="100%" height="100%">
+          <defs>
+            <radialGradient id="mBody_${uid}" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="46%" stop-color="#f3f9ee"/>
+              <stop offset="80%" stop-color="#d7ebd0"/>
+              <stop offset="100%" stop-color="#a5c89e"/>
+            </radialGradient>
+            <linearGradient id="mStem_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#84cc16"/>
+              <stop offset="100%" stop-color="#3f6212"/>
+            </linearGradient>
+            <clipPath id="mClip_${uid}">
+              <circle cx="50" cy="56" r="32"/>
+            </clipPath>
+          </defs>
+          <path d="M50 26 L50 15" fill="none" stroke="url(#mStem_${uid})" stroke-width="4.8" stroke-linecap="round"/>
+          <path d="M37 16 Q50 11 63 16" fill="none" stroke="url(#mStem_${uid})" stroke-width="4.4" stroke-linecap="round"/>
+          <path d="M51 22 C60 13 72 15 74 22 C66 27 56 26 51 22 Z" fill="#65a30d"/>
+          <circle cx="50" cy="56" r="32" fill="url(#mBody_${uid})"/>
+          <g clip-path="url(#mClip_${uid})" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.72">
+            <path d="M22 42 Q50 34 78 44"/>
+            <path d="M18 58 Q50 50 82 60"/>
+            <path d="M23 73 Q50 67 77 74"/>
+            <path d="M36 25 Q26 56 38 87"/>
+            <path d="M51 24 Q46 56 52 88"/>
+            <path d="M66 26 Q73 56 63 86"/>
+          </g>
+          <g clip-path="url(#mClip_${uid})" fill="none" stroke="#8fb586" stroke-width="1.0" stroke-linecap="round" opacity="0.28">
+            <path d="M23 44 Q51 36 79 46"/>
+            <path d="M19 60 Q51 52 83 62"/>
+            <path d="M38 25 Q28 56 40 87"/>
+            <path d="M64 26 Q71 56 61 86"/>
+          </g>
+          <ellipse cx="36" cy="44" rx="8.5" ry="13" transform="rotate(-24 36 44)" fill="#ffffff" opacity="0.75"/>
+          <circle cx="32" cy="61" r="3.2" fill="#ffffff" opacity="0.55"/>
+        </svg>`;
+      }
+
+      // Yellow: 3D Cartoon Pineapple (菠蘿)
+      if (fruitType === 'pineapple') {
+        return `<svg viewBox="0 0 100 100" width="100%" height="100%">
+          <defs>
+            <radialGradient id="piBody_${uid}" cx="36%" cy="36%" r="68%">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="52%" stop-color="#facc15"/>
+              <stop offset="88%" stop-color="#eab308"/>
+              <stop offset="100%" stop-color="#ca8a04"/>
+            </radialGradient>
+            <linearGradient id="piCrown_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#84cc16"/>
+              <stop offset="55%" stop-color="#4d9e24"/>
+              <stop offset="100%" stop-color="#2b6e19"/>
+            </linearGradient>
+          </defs>
+          <path d="M50 38 C42 24 34 15 26 14 C34 24 38 32 42 40 Z" fill="url(#piCrown_${uid})"/>
+          <path d="M50 38 C58 24 66 15 74 14 C66 24 62 32 58 40 Z" fill="url(#piCrown_${uid})"/>
+          <path d="M50 37 C46 21 47 10 50 6 C53 10 54 21 50 37 Z" fill="#65a30d"/>
+          <path d="M44 39 C34 29 22 25 18 28 C27 33 34 38 40 43 Z" fill="#3f8f29"/>
+          <path d="M56 39 C66 29 78 25 82 28 C73 33 66 38 60 43 Z" fill="#3f8f29"/>
+          <ellipse cx="50" cy="64" rx="26" ry="30" fill="url(#piBody_${uid})"/>
+          <g stroke="#b45309" stroke-width="1.8" stroke-linecap="round" opacity="0.32" fill="none">
+            <path d="M31 48 L67 80"/>
+            <path d="M26 59 L56 88"/>
+            <path d="M41 40 L73 70"/>
+            <path d="M69 48 L33 80"/>
+            <path d="M74 59 L44 88"/>
+            <path d="M59 40 L27 70"/>
+          </g>
+          <ellipse cx="38" cy="54" rx="6.5" ry="12" transform="rotate(-14 38 54)" fill="#ffffff" opacity="0.52"/>
+          <circle cx="35" cy="70" r="2.8" fill="#ffffff" opacity="0.4"/>
+        </svg>`;
+      }
+
+      // Red: 3D Cartoon Rosy Red Peach (紅水蜜桃)
+      if (fruitType === 'peach') {
+        return `<svg viewBox="0 0 100 100" width="100%" height="100%">
+          <defs>
+            <radialGradient id="pBody_${uid}" cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#ffd1dc"/>
+              <stop offset="38%" stop-color="#fb7185"/>
+              <stop offset="76%" stop-color="#e11d48"/>
+              <stop offset="100%" stop-color="#9f1239"/>
+            </radialGradient>
+            <radialGradient id="pBlush_${uid}" cx="66%" cy="38%" r="50%">
+              <stop offset="0%" stop-color="#ff4d6d" stop-opacity="0.72"/>
+              <stop offset="100%" stop-color="#ff4d6d" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="pLeaf_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#a3e635"/>
+              <stop offset="100%" stop-color="#2f8524"/>
+            </linearGradient>
+          </defs>
+          <path d="M50 24 Q52 14 58 10" fill="none" stroke="#78350f" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M51 20 C60 8 76 9 80 18 C71 27 58 27 51 20 Z" fill="url(#pLeaf_${uid})"/>
+          <path d="M53 19 Q66 15 76 17" fill="none" stroke="#dcfce7" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+          <path d="M50 26 C35 19 16 32 17 53 C18 74 36 86 50 91 C64 86 82 74 83 53 C84 32 65 19 50 26 Z" fill="url(#pBody_${uid})"/>
+          <path d="M50 26 C35 19 16 32 17 53 C18 74 36 86 50 91 C64 86 82 74 83 53 C84 32 65 19 50 26 Z" fill="url(#pBlush_${uid})"/>
+          <path d="M50 27 C42 42 42 66 50 89" fill="none" stroke="#9f1239" stroke-width="2.4" stroke-linecap="round" opacity="0.42"/>
+          <ellipse cx="33" cy="43" rx="7.5" ry="12.5" transform="rotate(-22 33 43)" fill="#ffffff" opacity="0.65"/>
+          <circle cx="29" cy="60" r="3" fill="#ffffff" opacity="0.48"/>
+        </svg>`;
+      }
+
+      // Blue question -> 3D Cartoon Purple Grapes (紫色提子)
+      const grapeCoords = [
+        // Back row for rich 3D depth
+        { cx: 36, cy: 36, r: 12.5 },
+        { cx: 64, cy: 36, r: 12.5 },
+        { cx: 28, cy: 51, r: 12 },
+        { cx: 72, cy: 51, r: 12 },
+        // Mid & front plump grapes
+        { cx: 50, cy: 35, r: 13.5 },
+        { cx: 41, cy: 51, r: 13 },
+        { cx: 59, cy: 51, r: 13 },
+        { cx: 36, cy: 66, r: 12.2 },
+        { cx: 64, cy: 66, r: 12.2 },
+        { cx: 50, cy: 66, r: 13 },
+        { cx: 43, cy: 79, r: 11.5 },
+        { cx: 57, cy: 79, r: 11.5 },
+        { cx: 50, cy: 87, r: 10.8 }
+      ];
+
+      const berries = grapeCoords.map(g => `
+        <circle cx="${g.cx}" cy="${g.cy}" r="${g.r}" fill="url(#gBerry_${uid})"/>
+        <ellipse cx="${g.cx - g.r * 0.32}" cy="${g.cy - g.r * 0.3}" rx="${g.r * 0.24}" ry="${g.r * 0.36}" transform="rotate(-24 ${g.cx - g.r * 0.32} ${g.cy - g.r * 0.3})" fill="#ffffff" opacity="0.58"/>
+      `).join('');
+
+      return `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <defs>
+          <radialGradient id="gBerry_${uid}" cx="34%" cy="28%" r="72%">
+            <stop offset="0%" stop-color="#e9d5ff"/>
+            <stop offset="32%" stop-color="#a855f7"/>
+            <stop offset="76%" stop-color="#7e22ce"/>
+            <stop offset="100%" stop-color="#4c1d95"/>
+          </radialGradient>
+          <linearGradient id="gLeaf_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#a3e635"/>
+            <stop offset="100%" stop-color="#2f8524"/>
+          </linearGradient>
+        </defs>
+        <!-- Woody Stem & Cute Curled Tendril -->
+        <path d="M50 26 Q50 14 44 8" fill="none" stroke="#6b4423" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M47 16 C39 10 31 12 31 18 C31 22 36 22 36 18" fill="none" stroke="#65a30d" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Grape Leaf -->
+        <path d="M51 21 C59 9 75 9 80 18 C72 27 59 28 51 21 Z" fill="url(#gLeaf_${uid})"/>
+        <path d="M53 20 Q66 15 76 17" fill="none" stroke="#dcfce7" stroke-width="1.3" stroke-linecap="round" opacity="0.82"/>
+        <!-- Plump 3D Purple Grapes -->
+        ${berries}
+      </svg>`;
+    }
+
+    // 3D Tarami-Inspired Fruit Jelly Cup SVG
+    function get3DJellyCupSVG(colorType) {
+      const uid = nextUid(`jelly_${colorType}`);
+      const themes = {
+        white: {
+          lid1: '#ffffff', lid2: '#bbf7d0', lidEdge: '#4ade80',
+          cup1: '#ffffff', cup2: '#f0fdf4', cup3: '#d1fae5',
+          chunk: '#a7f3d0', rim: '#ffffff'
+        },
+        yellow: {
+          lid1: '#fef08a', lid2: '#f59e0b', lidEdge: '#b45309',
+          cup1: '#fef9c3', cup2: '#facc15', cup3: '#d97706',
+          chunk: '#fde047', rim: '#ffffff'
+        },
+        red: {
+          lid1: '#fecdd3', lid2: '#f43f5e', lidEdge: '#be123c',
+          cup1: '#ffe4e6', cup2: '#fb7185', cup3: '#e11d48',
+          chunk: '#fda4af', rim: '#ffffff'
+        },
+        blue: {
+          lid1: '#f3e8ff', lid2: '#a855f7', lidEdge: '#6b21a8',
+          cup1: '#f5f3ff', cup2: '#c084fc', cup3: '#7e22ce',
+          chunk: '#d8b4fe', rim: '#ffffff'
+        }
+      };
+
+      const t = themes[colorType] || themes.white;
+
+      return `<svg viewBox="0 0 110 100" width="100%" height="100%">
+        <defs>
+          <linearGradient id="cupBody_${uid}" x1="15%" y1="0%" x2="88%" y2="100%">
+            <stop offset="0%" stop-color="${t.cup1}" stop-opacity="0.95"/>
+            <stop offset="52%" stop-color="${t.cup2}" stop-opacity="0.92"/>
+            <stop offset="100%" stop-color="${t.cup3}" stop-opacity="0.96"/>
+          </linearGradient>
+          <radialGradient id="lidGrad_${uid}" cx="36%" cy="30%" r="72%">
+            <stop offset="0%" stop-color="${t.lid1}"/>
+            <stop offset="58%" stop-color="${t.lid2}"/>
+            <stop offset="100%" stop-color="${t.lidEdge}"/>
+          </radialGradient>
+        </defs>
+
+        <ellipse cx="57" cy="87" rx="28" ry="8" fill="#0f291e" opacity="0.22"/>
+        <path d="M23 40 L31 79 C33 86 45 90 57 90 C69 90 81 86 83 79 L91 40 Z"
+              fill="url(#cupBody_${uid})" stroke="rgba(255,255,255,0.65)" stroke-width="1.6"/>
+        <ellipse cx="45" cy="64" rx="7" ry="5" transform="rotate(-18 45 64)" fill="${t.chunk}" opacity="0.78"/>
+        <ellipse cx="66" cy="68" rx="8" ry="5.5" transform="rotate(14 66 68)" fill="${t.chunk}" opacity="0.72"/>
+        <ellipse cx="56" cy="56" rx="6" ry="4" fill="#ffffff" opacity="0.45"/>
+        <path d="M29 45 L35 76" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" opacity="0.58"/>
+        <path d="M36 47 L40 72" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.35"/>
+        <path d="M22 39 L8 42 C5 43 5 48 9 49 L25 46 Z" fill="\${t.lid2}" stroke="\${t.rim}" stroke-width="1.2"/>
+        <ellipse cx="57" cy="39" rx="38" ry="18.5" fill="${t.rim}" opacity="0.94"/>
+        <ellipse cx="57" cy="38" rx="34.5" ry="16" fill="url(#lidGrad_${uid})"/>
+        <ellipse cx="54" cy="36" rx="22" ry="9.2" fill="#ffffff" opacity="0.32"/>
+        <path d="M34 31 Q52 23 73 29" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity="0.78"/>
+      </svg>`;
+    }
+
+    /* ============================
+       3. Official-Style Pikmin & Flower Renderers
+       ============================ */
+    function getFlowerSVG(type, size = 24) {
+      if (type === 'white') {
+        return `<svg width="\${size}" height="\${size}" viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="12" fill="#e2e8f0" opacity="0.35"/>
+          <g fill="#ffffff" stroke="#94a3b8" stroke-width="1.2">
+            <ellipse cx="16" cy="8" rx="4.2" ry="6.2"/>
+            <ellipse cx="23.5" cy="13.5" rx="4.2" ry="6.2" transform="rotate(72 23.5 13.5)"/>
+            <ellipse cx="20.8" cy="22.5" rx="4.2" ry="6.2" transform="rotate(144 20.8 22.5)"/>
+            <ellipse cx="11.2" cy="22.5" rx="4.2" ry="6.2" transform="rotate(216 11.2 22.5)"/>
+            <ellipse cx="8.5" cy="13.5" rx="4.2" ry="6.2" transform="rotate(288 8.5 13.5)"/>
+          </g>
+          <circle cx="16" cy="16" r="3.6" fill="#fde047"/>
+        </svg>`;
+      }
+      if (type === 'yellow') {
+        return `<svg width="\${size}" height="\${size}" viewBox="0 0 32 32">
+          <g fill="#facc15" stroke="#eab308" stroke-width="0.8">
+            <ellipse cx="16" cy="5.5" rx="2.8" ry="5"/>
+            <ellipse cx="16" cy="26.5" rx="2.8" ry="5"/>
+            <ellipse cx="5.5" cy="16" rx="5" ry="2.8"/>
+            <ellipse cx="26.5" cy="16" rx="5" ry="2.8"/>
+            <ellipse cx="8.6" cy="8.6" rx="2.8" ry="5" transform="rotate(-45 8.6 8.6)"/>
+            <ellipse cx="23.4" cy="23.4" rx="2.8" ry="5" transform="rotate(-45 23.4 23.4)"/>
+            <ellipse cx="23.4" cy="8.6" rx="2.8" ry="5" transform="rotate(45 23.4 8.6)"/>
+            <ellipse cx="8.6" cy="23.4" rx="2.8" ry="5" transform="rotate(45 8.6 23.4)"/>
+          </g>
+          <circle cx="16" cy="16" r="6" fill="#78350f"/>
+          <circle cx="14.5" cy="14.5" r="1.4" fill="#a16207"/>
+        </svg>`;
+      }
+      if (type === 'red') {
+        return `<svg width="\${size}" height="\${size}" viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="11" fill="#ef4444"/>
+          <path d="M16 7 C22 7 25 11 25 16 C25 22 20 25 15 25 C10 25 7 21 7 16 C7 11 11 9 16 9" fill="#dc2626"/>
+          <path d="M16 10 C20 10 22 13 22 16 C22 19.5 19 22 15.5 22 C12 22 10 19.5 10 16.5 C10 13.5 12.5 12 15.5 12 C18 12 19.5 13.8 19.5 16 C19.5 18 17.8 19 16 19 C14.4 19 13.5 17.8 13.5 16.5" fill="none" stroke="#fecaca" stroke-width="2" stroke-linecap="round"/>
+        </svg>`;
+      }
+      return `<svg width="\${size}" height="\${size}" viewBox="0 0 32 32">
+        <g fill="#38bdf8" stroke="#0284c7" stroke-width="0.9">
+          <path d="M16 3 C19 8 19 13 16 16 C13 13 13 8 16 3 Z"/>
+          <path d="M27.3 9.5 C24.5 14 20 16 16 16 C17.5 12 22 9.5 27.3 9.5 Z"/>
+          <path d="M27.3 22.5 C22 22.5 17.5 20 16 16 C20 16 24.5 18 27.3 22.5 Z"/>
+          <path d="M16 29 C13 24 13 19 16 16 C19 19 19 24 16 29 Z"/>
+          <path d="M4.7 22.5 C7.5 18 12 16 16 16 C14.5 20 10 22.5 4.7 22.5 Z"/>
+          <path d="M4.7 9.5 C10 9.5 14.5 12 16 16 C12 16 7.5 14 4.7 9.5 Z"/>
+        </g>
+        <circle cx="16" cy="16" r="3.2" fill="#fef08a"/>
+      </svg>`;
+    }
+
+    function getBudSVG() {
+      return `<svg width="20" height="20" viewBox="0 0 24 24">
+        <path d="M12 20 V11" stroke="#4caf50" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M12 13 C8 13 6 9 9 6 C11 8 12 10 12 13 Z" fill="#81c784"/>
+        <path d="M12 12 C16 12 18 8 15 5 C13 7 12 9 12 12 Z" fill="#66bb6a"/>
+      </svg>`;
+    }
+
+    function getAuthenticPikminSVG(type, bloomed = false) {
+      const uid = nextUid(`pk_${type}_${bloomed ? 'b' : 'l'}`);
+      const palettes = {
+        white: {
+          hi: '#ffffff', mid: '#f3f4f6', lo: '#d1d5db', deep: '#b8c0cc',
+          flowerColor1: '#f472b6', flowerColor2: '#db2777', flowerCenter: '#fde047',
+          budColor1: '#f9a8d4', budColor2: '#db2777'
+        },
+        yellow: {
+          hi: '#fff59d', mid: '#fdd835', lo: '#e5a400', deep: '#c48500',
+          flowerColor1: '#ffffff', flowerColor2: '#e2e8f0', flowerCenter: '#facc15',
+          budColor1: '#ffffff', budColor2: '#cbd5e1'
+        },
+        red: {
+          hi: '#ff705c', mid: '#e52521', lo: '#b51212', deep: '#8c0d0d',
+          flowerColor1: '#ffffff', flowerColor2: '#e2e8f0', flowerCenter: '#facc15',
+          budColor1: '#ffffff', budColor2: '#cbd5e1'
+        },
+        blue: {
+          hi: '#56b4ff', mid: '#1f6fd6', lo: '#12499e', deep: '#0c3575',
+          flowerColor1: '#ffffff', flowerColor2: '#e2e8f0', flowerCenter: '#facc15',
+          budColor1: '#ffffff', budColor2: '#cbd5e1'
+        }
+      };
+
+      const p = palettes[type];
+      const isWhite = type === 'white';
+      const groupTransform = isWhite ? 'translate(8, 22) scale(0.87)' : '';
+
+      const ears = type === 'yellow' ? `
+        <g>
+          <path d="M41 96 C28 94 18 85 15 74 C26 76 36 80 43 87 Z" fill="url(#earGradL_${uid})"/>
+          <path d="M21 78 C27 81 34 85 39 90 C31 89 24 85 21 78 Z" fill="#c98400" opacity="0.45"/>
+          <path d="M79 96 C92 94 102 85 105 74 C94 76 84 80 77 87 Z" fill="url(#earGradR_${uid})"/>
+          <path d="M99 78 C93 81 86 85 81 90 C89 89 96 85 99 78 Z" fill="#c98400" opacity="0.45"/>
+        </g>
+      ` : '';
+
+      const nose = type === 'red' ? `
+        <g>
+          <ellipse cx="60" cy="100.5" rx="3.4" ry="4.4" fill="#9e0e0e" opacity="0.45"/>
+          <path d="M56.8 99.5 C57.2 93.2 62.8 93.2 63.2 99.5 C62 102 58 102 56.8 99.5 Z" fill="url(#noseGrad_${uid})"/>
+          <ellipse cx="59.4" cy="96.8" rx="1.2" ry="1.8" fill="#ff9e92" opacity="0.7"/>
+        </g>
+      ` : '';
+
+      const mouth = type === 'blue' ? `
+        <g>
+          <path d="M55.8 104.2 Q60 101.2 64.2 104.2 Q60 106.4 55.8 104.2 Z" fill="#0d316b"/>
+          <path d="M57 104.3 Q60 102.8 63 104.3 Q60 105.4 57 104.3 Z" fill="#e58ca8" opacity="0.75"/>
+        </g>
+      ` : '';
+
+      const eyes = isWhite ? `
+        <g>
+          <circle cx="43.5" cy="94" r="8.6" fill="#9ca3af" opacity="0.22"/>
+          <circle cx="76.5" cy="94" r="8.6" fill="#9ca3af" opacity="0.22"/>
+          <circle cx="43.2" cy="93.2" r="8.2" fill="url(#redEye_${uid})"/>
+          <circle cx="76.8" cy="93.2" r="8.2" fill="url(#redEye_${uid})"/>
+          <ellipse cx="40.6" cy="89.8" rx="2.6" ry="1.9" transform="rotate(-25 40.6 89.8)" fill="#ffffff" opacity="0.88"/>
+          <ellipse cx="74.2" cy="89.8" rx="2.6" ry="1.9" transform="rotate(-25 74.2 89.8)" fill="#ffffff" opacity="0.88"/>
+          <circle cx="45.8" cy="96.6" r="1.1" fill="#fca5a5" opacity="0.7"/>
+          <circle cx="79.4" cy="96.6" r="1.1" fill="#fca5a5" opacity="0.7"/>
+        </g>
+      ` : `
+        <g>
+          <circle cx="46.5" cy="91.5" r="6.7" fill="url(#scleraGrad_${uid})"/>
+          <circle cx="73.5" cy="91.5" r="6.7" fill="url(#scleraGrad_${uid})"/>
+          <circle cx="47.4" cy="91.6" r="4.1" fill="#18181b"/>
+          <circle cx="72.6" cy="91.6" r="4.1" fill="#18181b"/>
+          <circle cx="45.9" cy="89.7" r="1.5" fill="#ffffff"/>
+          <circle cx="71.1" cy="89.7" r="1.5" fill="#ffffff"/>
+          <circle cx="48.8" cy="93.2" r="0.65" fill="#ffffff" opacity="0.6"/>
+          <circle cx="74.0" cy="93.2" r="0.65" fill="#ffffff" opacity="0.6"/>
+        </g>
+      `;
+
+      let stemTop = '';
+      if (bloomed) {
+        stemTop = `
+          <g transform="translate(70, 29) rotate(22)">
+            <g fill="url(#petalGrad_${uid})">
+              <ellipse cx="0" cy="-11.5" rx="6.4" ry="10.2"/>
+              <ellipse cx="10.9" cy="-3.6" rx="6.4" ry="10.2" transform="rotate(72 10.9 -3.6)"/>
+              <ellipse cx="6.8" cy="9.3" rx="6.4" ry="10.2" transform="rotate(144 6.8 9.3)"/>
+              <ellipse cx="-6.8" cy="9.3" rx="6.4" ry="10.2" transform="rotate(216 -6.8 9.3)"/>
+              <ellipse cx="-10.9" cy="-3.6" rx="6.4" ry="10.2" transform="rotate(288 -10.9 -3.6)"/>
+            </g>
+            <ellipse cx="0" cy="0" rx="5.6" ry="5.2" fill="url(#centerGrad_${uid})"/>
+            <ellipse cx="-1.5" cy="-1.4" rx="1.8" ry="1.2" fill="#ffffff" opacity="0.65"/>
+          </g>
+        `;
+      } else if (type === 'red' || type === 'yellow') {
+        stemTop = `
+          <g transform="translate(69, 32) rotate(-14)">
+            <path d="M0 0 C11 -13 28 -11 33 -1 C26 11 10 12 0 0 Z" fill="url(#leafGrad_${uid})"/>
+            <path d="M1 0 Q17 -3 30 -1" fill="none" stroke="#c5e17a" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>
+            <path d="M10 -1 L15 -6 M18 -2 L23 -6 M12 0 L17 4 M20 -1 L24 3" stroke="#a7d459" stroke-width="0.9" stroke-linecap="round" opacity="0.55"/>
+          </g>
+        `;
+      } else {
+        stemTop = `
+          <g transform="translate(70, 31) rotate(32)">
+            <path d="M-8 3 C-10 -9 -4 -17 0 -18 C5 -17 10 -9 8 3 C4 7 -4 7 -8 3 Z" fill="url(#budGrad_${uid})"/>
+            <ellipse cx="-2.5" cy="-7" rx="2.4" ry="5.5" fill="#ffffff" opacity="0.45"/>
+            <path d="M-8 2 C-5 8 5 8 8 2 C5 4 2 2 0 -2 C-2 2 -5 4 -8 2 Z" fill="#5aa832"/>
+            <path d="M-6 4 C-3 9 3 9 6 4 C3 6 -3 6 -6 4 Z" fill="#3f7d20"/>
+          </g>
+        `;
+      }
+
+      return `<svg viewBox="0 0 120 180" width="100%" height="100%" aria-hidden="true">
+        <defs>
+          <radialGradient id="headGrad_${uid}" cx="36%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="${p.hi}"/>
+            <stop offset="52%" stop-color="${p.mid}"/>
+            <stop offset="100%" stop-color="${p.lo}"/>
+          </radialGradient>
+          <linearGradient id="bodyGrad_${uid}" x1="25%" y1="0%" x2="80%" y2="100%">
+            <stop offset="0%" stop-color="${p.mid}"/>
+            <stop offset="55%" stop-color="${p.lo}"/>
+            <stop offset="100%" stop-color="${p.deep}"/>
+          </linearGradient>
+          <linearGradient id="earGradL_${uid}" x1="100%" y1="50%" x2="0%" y2="20%">
+            <stop offset="0%" stop-color="#fdd835"/>
+            <stop offset="100%" stop-color="#e59b00"/>
+          </linearGradient>
+          <linearGradient id="earGradR_${uid}" x1="0%" y1="50%" x2="100%" y2="20%">
+            <stop offset="0%" stop-color="#fdd835"/>
+            <stop offset="100%" stop-color="#e59b00"/>
+          </linearGradient>
+          <radialGradient id="noseGrad_${uid}" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ff8a7a"/>
+            <stop offset="55%" stop-color="#e52521"/>
+            <stop offset="100%" stop-color="#9e0e0e"/>
+          </radialGradient>
+          <radialGradient id="scleraGrad_${uid}" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="82%" stop-color="#f1f5f9"/>
+            <stop offset="100%" stop-color="#d5dde6"/>
+          </radialGradient>
+          <radialGradient id="redEye_${uid}" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ff5e5e"/>
+            <stop offset="55%" stop-color="#dc2626"/>
+            <stop offset="100%" stop-color="#881313"/>
+          </radialGradient>
+          <linearGradient id="leafGrad_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#9bd84b"/>
+            <stop offset="55%" stop-color="#569e2c"/>
+            <stop offset="100%" stop-color="#2e6b19"/>
+          </linearGradient>
+          <radialGradient id="petalGrad_${uid}" cx="40%" cy="35%" r="70%">
+            <stop offset="0%" stop-color="${p.flowerColor1}"/>
+            <stop offset="100%" stop-color="${p.flowerColor2}"/>
+          </radialGradient>
+          <radialGradient id="budGrad_${uid}" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="${p.budColor1}"/>
+            <stop offset="100%" stop-color="${p.budColor2}"/>
+          </radialGradient>
+          <radialGradient id="centerGrad_${uid}" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="65%" stop-color="${p.flowerCenter}"/>
+            <stop offset="100%" stop-color="#ca8a04"/>
+          </radialGradient>
+        </defs>
+
+        <g transform="${groupTransform}">
+          <path d="M51 125 C44 132 40 140 37 148" fill="none" stroke="${p.lo}" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M51 125 C44 132 40 140 37 148" fill="none" stroke="${p.mid}" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M69 125 C76 132 80 140 83 148" fill="none" stroke="${p.lo}" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M69 125 C76 132 80 140 83 148" fill="none" stroke="${p.mid}" stroke-width="2.2" stroke-linecap="round"/>
+
+          <path d="M54 152 L52.5 167 L49.5 169" fill="none" stroke="${p.lo}" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M54 152 L52.5 167 L49.5 169" fill="none" stroke="${p.mid}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M66 152 L67.5 167 L70.5 169" fill="none" stroke="${p.lo}" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M66 152 L67.5 167 L70.5 169" fill="none" stroke="${p.mid}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <path d="M60 114 C66 114 71 125 71 139 C71 151 66 157 60 157 C54 157 49 151 49 139 C49 125 54 114 60 114 Z"
+                fill="url(#bodyGrad_${uid})"/>
+          <ellipse cx="57.5" cy="136" rx="4.2" ry="10.5" fill="${p.hi}" opacity="0.32"/>
+          <ellipse cx="60" cy="117" rx="7.5" ry="3.2" fill="#000000" opacity="0.1"/>
+
+          ${ears}
+
+          <path d="M70 30
+                   C63 41 62 54 65 69
+                   C75 74 82 83 81 95
+                   C80 107 71 116 60 116
+                   C49 116 40 107 39 95
+                   C38 83 45 74 55 69
+                   C57 54 60 40 68 29 Z"
+                fill="url(#headGrad_${uid})"/>
+
+          <ellipse cx="53" cy="80" rx="7.5" ry="4.5" transform="rotate(-24 53 80)" fill="#ffffff" opacity="0.3"/>
+          <path d="M60 66 C60 53 62 42 68 31" fill="none" stroke="${p.hi}" stroke-width="1.6" stroke-linecap="round" opacity="0.45"/>
+
+          ${stemTop}
+          ${eyes}
+          ${nose}
+          ${mouth}
+        </g>
+      </svg>`;
+    }
+
+    function renderPikminFigure(container, type, bloomed = false) {
+      const customSrc = CUSTOM_PIKMIN_IMAGES[type];
+      if (customSrc) {
+        container.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = customSrc;
+        img.alt = `${type} Pikmin`;
+        img.onerror = () => {
+          container.innerHTML = getAuthenticPikminSVG(type, bloomed);
+        };
+        container.appendChild(img);
+      } else {
+        container.innerHTML = getAuthenticPikminSVG(type, bloomed);
+      }
+    }
+
+    /* ============================
+       4. Web Audio API Sound Effects
+       ============================ */
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function ensureAudio() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playStartChime() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [440, 554.37, 659.25, 880];
+      notes.forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now + i * 0.065);
+        gain.gain.setValueAtTime(0.001, now + i * 0.065);
+        gain.gain.exponentialRampToValueAtTime(0.16, now + i * 0.065 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.065);
+        osc.stop(now + i * 0.065 + 0.26);
+      });
+    }
+
+    function playBoopSound(freq = 560) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.32, now + 0.12);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.14, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.18);
+    }
+
+    function playHintGlowSound(level) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const base = 440 + level * 70;
+      [base, base * 1.25].forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now + i * 0.07);
+        gain.gain.setValueAtTime(0.001, now + i * 0.07);
+        gain.gain.exponentialRampToValueAtTime(0.12 + level * 0.015, now + i * 0.07 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.07);
+        osc.stop(now + i * 0.07 + 0.3);
+      });
+    }
+
+    function playJellyTransformSound() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [392, 523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now + i * 0.055);
+        gain.gain.setValueAtTime(0.001, now + i * 0.055);
+        gain.gain.exponentialRampToValueAtTime(0.15, now + i * 0.055 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.055);
+        osc.stop(now + i * 0.055 + 0.28);
+      });
+    }
+
+    function playJellySparkleSound() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [587.33, 739.99, 880];
+      notes.forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now + i * 0.06);
+        osc.frequency.exponentialRampToValueAtTime(f * 1.08, now + i * 0.06 + 0.16);
+        gain.gain.setValueAtTime(0.001, now + i * 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.06 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.06);
+        osc.stop(now + i * 0.06 + 0.25);
+      });
+    }
+
+    function playCorrectSound() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + i * 0.075);
+        gain.gain.setValueAtTime(0.001, now + i * 0.075);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.075 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.075 + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.075);
+        osc.stop(now + i * 0.075 + 0.3);
+      });
+    }
+
+    function playWrongSound() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const freqs = [280, 210];
+      freqs.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.12);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.82, now + i * 0.12 + 0.14);
+        gain.gain.setValueAtTime(0.16, now + i * 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.12);
+        osc.stop(now + i * 0.12 + 0.2);
+      });
+    }
+
+    function playVictoryFanfare() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const melody = [
+        { f: 523.25, t: 0, d: 0.14 },
+        { f: 659.25, t: 0.12, d: 0.14 },
+        { f: 783.99, t: 0.24, d: 0.14 },
+        { f: 1046.5, t: 0.38, d: 0.45 },
+        { f: 783.99, t: 0.56, d: 0.14 },
+        { f: 1046.5, t: 0.72, d: 0.65 }
+      ];
+      melody.forEach(n => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(n.f, now + n.t);
+        gain.gain.setValueAtTime(0.001, now + n.t);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + n.t + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + n.t);
+        osc.stop(now + n.t + n.d + 0.05);
+      });
+    }
+
+    /* ============================
+       5. Petal & Confetti Canvas FX
+       ============================ */
+    const canvas = document.getElementById('fxCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let ambientPetals = [];
+    let victoryShowerActive = false;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      layoutFloatingItems();
+    });
+    resizeCanvas();
+
+    function spawnPetalBurst(colors, originX, originY, count = 42) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = 3.5 + Math.random() * 8;
+        particles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3.5,
+          size: 7 + Math.random() * 9,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.22,
+          life: 1,
+          decay: 0.012 + Math.random() * 0.01,
+          shape: Math.random() > 0.3 ? 'petal' : 'sparkle'
+        });
+      }
+    }
+
+    function spawnWrongPuff(originX, originY) {
+      const dryColors = ['#d6c7a1', '#b5a47d', '#e57373'];
+      for (let i = 0; i < 14; i++) {
+        const angle = -Math.PI * Math.random();
+        const speed = 2 + Math.random() * 4;
+        particles.push({
+          x: originX + (Math.random() - 0.5) * 140,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1,
+          size: 5 + Math.random() * 5,
+          color: dryColors[Math.floor(Math.random() * dryColors.length)],
+          rotation: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.16,
+          life: 1,
+          decay: 0.025 + Math.random() * 0.015,
+          shape: 'petal'
+        });
+      }
+    }
+
+    function spawnAmbientShowerPetal() {
+      const allColors = ['#ffffff', '#fde047', '#f87171', '#a78bfa', '#86efac', '#f9a8d4'];
+      ambientPetals.push({
+        x: Math.random() * canvas.width,
+        y: -20,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: 1.4 + Math.random() * 2.2,
+        size: 6 + Math.random() * 7,
+        color: allColors[Math.floor(Math.random() * allColors.length)],
+        rotation: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.08,
+        wobble: Math.random() * Math.PI * 2
+      });
+    }
+
+    function drawPetal(p) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rotation);
+      ctx.globalAlpha = Math.max(0, p.life ?? 0.85);
+      ctx.fillStyle = p.color;
+
+      if (p.shape === 'sparkle') {
+        ctx.beginPath();
+        const s = p.size * 0.7;
+        for (let i = 0; i < 4; i++) {
+          ctx.lineTo(0, -s);
+          ctx.lineTo(s * 0.3, -s * 0.3);
+          ctx.rotate(Math.PI / 2);
+        }
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function animateFX() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.16;
+        p.vx *= 0.985;
+        p.rotation += p.vRot;
+        p.life -= p.decay;
+        drawPetal(p);
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      if (victoryShowerActive && Math.random() < 0.25) {
+        spawnAmbientShowerPetal();
+      }
+
+      for (let i = ambientPetals.length - 1; i >= 0; i--) {
+        const p = ambientPetals[i];
+        p.wobble += 0.04;
+        p.x += p.vx + Math.sin(p.wobble) * 0.8;
+        p.y += p.vy;
+        p.rotation += p.vRot;
+        drawPetal(p);
+        if (p.y > canvas.height + 30) ambientPetals.splice(i, 1);
+      }
+
+      requestAnimationFrame(animateFX);
+    }
+    animateFX();
+
+    // Generate soft bokeh circles
+    (function initBokeh() {
+      const layer = document.getElementById('bokehLayer');
+      for (let i = 0; i < 12; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'bokeh';
+        const size = 60 + Math.random() * 140;
+        dot.style.width = `${size}px`;
+        dot.style.height = `${size}px`;
+        dot.style.left = `${Math.random() * 100}%`;
+        dot.style.top = `${Math.random() * 100}%`;
+        dot.style.animationDuration = `${7 + Math.random() * 8}s`;
+        dot.style.animationDelay = `${-Math.random() * 8}s`;
+        layer.appendChild(dot);
+      }
+    })();
+
+    /* ================================================
+       6. Floating Background Fruits & Jelly Hint System
+       ================================================ */
+    const floatingItemsLayer = document.getElementById('floatingItemsLayer');
+    const hintBtn = document.getElementById('hintBtn');
+
+    let hintPressCount = 0;   // 1..5 = breathing glow levels; 6 = unlock jellyMode
+    let jellyMode = false;    // Once true, stays 3D jelly for all remaining questions
+    let effectTimeout = null;
+    let currentFloatingNodes = [];
+
+    function computeSafeSlots(count) {
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const cardRect = quizCard.getBoundingClientRect();
+      const hasCard = cardRect.width > 100 && cardRect.height > 100;
+
+      const cardLeft = hasCard ? cardRect.left : (W - Math.min(430, W - 40)) / 2;
+      const cardRight = hasCard ? cardRect.right : W - cardLeft;
+      const cardTop = hasCard ? cardRect.top : H * 0.28;
+      const cardBottom = hasCard ? cardRect.bottom : H * 0.72;
+
+      const sideMargin = cardLeft;
+      const isWide = sideMargin >= 86;
+      const itemSize = isWide ? (W > 900 ? 74 : 64) : (count >= 9 ? 54 : 62);
+      const padX = itemSize * 0.58;
+      const slots = [];
+
+      if (isWide) {
+        const leftCount = Math.ceil(count / 2);
+        const rightCount = count - leftCount;
+
+        const topLimit = Math.max(88, itemSize * 0.9);
+        const bottomLimit = H - Math.max(48, itemSize * 0.8);
+
+        for (let i = 0; i < leftCount; i++) {
+          const t = leftCount === 1 ? 0.5 : i / (leftCount - 1);
+          const y = topLimit + t * (bottomLimit - topLimit);
+          const colOffset = (i % 2 === 0 ? 0.36 : 0.68);
+          const x = Math.max(padX, Math.min(cardLeft - padX, sideMargin * colOffset));
+          slots.push({ x, y, size: itemSize });
+        }
+
+        const rightWidth = W - cardRight;
+        for (let i = 0; i < rightCount; i++) {
+          const t = rightCount === 1 ? 0.5 : i / (rightCount - 1);
+          const y = topLimit + t * (bottomLimit - topLimit);
+          const colOffset = (i % 2 === 0 ? 0.32 : 0.66);
+          const x = Math.min(W - padX, Math.max(cardRight + padX, cardRight + rightWidth * colOffset));
+          slots.push({ x, y, size: itemSize });
+        }
+      } else {
+        const topCount = Math.floor(count / 2);
+        const bottomCount = count - topCount;
+
+        const topLeftCount = Math.ceil(topCount / 2);
+        const topRightCount = topCount - topLeftCount;
+        const upperYBase = Math.max(82, Math.min(cardTop - 22, 118));
+
+        for (let i = 0; i < topLeftCount; i++) {
+          const span = Math.max(60, (W * 0.5 - 66) - padX);
+          const x = padX + (topLeftCount === 1 ? span * 0.45 : (i / (topLeftCount - 1)) * span);
+          const y = upperYBase + (i % 2 === 0 ? -6 : 14);
+          slots.push({ x, y, size: itemSize });
+        }
+
+        for (let i = 0; i < topRightCount; i++) {
+          const startX = W * 0.5 + 66;
+          const span = Math.max(60, (W - padX) - startX);
+          const x = startX + (topRightCount === 1 ? span * 0.55 : (i / (topRightCount - 1)) * span);
+          const y = upperYBase + (i % 2 === 0 ? 12 : -6);
+          slots.push({ x, y, size: itemSize });
+        }
+
+        const lowerStart = Math.min(H - 68, cardBottom + 36);
+        const lowerEnd = H - 36;
+        const lowerMid = (lowerStart + lowerEnd) / 2;
+
+        for (let i = 0; i < bottomCount; i++) {
+          const t = bottomCount === 1 ? 0.5 : i / (bottomCount - 1);
+          const x = padX + t * (W - padX * 2);
+          const waveY = bottomCount >= 4 ? (i % 2 === 0 ? -12 : 12) : 0;
+          const y = Math.min(H - 32, Math.max(cardBottom + 32, lowerMid + waveY));
+          slots.push({ x, y, size: itemSize });
+        }
+      }
+
+      return slots;
+    }
+
+    function renderFloatingItemsForQuestion(q) {
+      floatingItemsLayer.innerHTML = '';
+      floatingItemsLayer.classList.remove('hidden-layer');
+      currentFloatingNodes = [];
+
+      const count = q.answer.length;
+      const slots = computeSafeSlots(count);
+
+      for (let idx = 0; idx < count; idx++) {
+        const slot = slots[idx] || { x: 60 + idx * 40, y: 120, size: 60 };
+        const el = document.createElement('div');
+        el.className = 'float-item';
+        el.style.left = `${slot.x}px`;
+        el.style.top = `${slot.y}px`;
+        el.style.setProperty('--item-size', `${slot.size}px`);
+        el.style.setProperty('--drift-dur', `${3.6 + (idx % 4) * 0.55}s`);
+        el.style.setProperty('--drift-delay', `${-(idx * 0.48)}s`);
+        el.style.setProperty('--drift-x', `${(idx % 2 === 0 ? 1 : -1) * (4 + (idx % 3) * 2)}px`);
+        el.style.setProperty('--drift-y', `${-8 - (idx % 3) * 3}px`);
+        el.style.setProperty('--rot-a', `${-5 - (idx % 3) * 2}deg`);
+        el.style.setProperty('--rot-b', `${5 + (idx % 3) * 2}deg`);
+
+        const visualMarkup = jellyMode
+          ? get3DJellyCupSVG(q.id)
+          : get3DFruitSVG(q.fruitType);
+
+        el.innerHTML = `
+          <div class="float-item-motion">
+            <div class="float-item-visual">${visualMarkup}</div>
+          </div>
+        `;
+
+        el.addEventListener('click', () => {
+          el.classList.remove('tapped');
+          void el.offsetWidth;
+          el.classList.add('tapped');
+          playBoopSound(520 + idx * 42);
+          const rect = el.getBoundingClientRect();
+          spawnPetalBurst(q.petalColors, rect.left + rect.width / 2, rect.top + rect.height / 2, 8);
+        });
+
+        floatingItemsLayer.appendChild(el);
+        currentFloatingNodes.push(el);
+      }
+    }
+
+    function layoutFloatingItems() {
+      if (!currentFloatingNodes.length || mainStage.classList.contains('hidden') || victoryView.classList.contains('show')) return;
+      const slots = computeSafeSlots(currentFloatingNodes.length);
+      currentFloatingNodes.forEach((el, idx) => {
+        const slot = slots[idx];
+        if (!slot) return;
+        el.style.left = `${slot.x}px`;
+        el.style.top = `${slot.y}px`;
+        el.style.setProperty('--item-size', `${slot.size}px`);
+      });
+    }
+
+    function clearEffectClasses() {
+      currentFloatingNodes.forEach(el => {
+        el.classList.remove(
+          'breath-lvl-1', 'breath-lvl-2', 'breath-lvl-3', 'breath-lvl-4', 'breath-lvl-5',
+          'jelly-pulse'
+        );
+      });
+    }
+
+    function triggerBreathingGlow(level) {
+      if (effectTimeout) clearTimeout(effectTimeout);
+      clearEffectClasses();
+
+      currentFloatingNodes.forEach(el => {
+        void el.offsetWidth;
+        el.classList.add(`breath-lvl-${level}`);
+      });
+
+      playHintGlowSound(level);
+
+      effectTimeout = setTimeout(() => {
+        clearEffectClasses();
+        effectTimeout = null;
+      }, 3000);
+    }
+
+    function transformAllToJelly(q) {
+      if (effectTimeout) {
+        clearTimeout(effectTimeout);
+        effectTimeout = null;
+      }
+      clearEffectClasses();
+
+      jellyMode = true;
+      hintBtn.classList.add('jelly-unlocked');
+      playJellyTransformSound();
+
+      currentFloatingNodes.forEach((el, idx) => {
+        const visual = el.querySelector('.float-item-visual');
+        setTimeout(() => {
+          visual.innerHTML = get3DJellyCupSVG(q.id);
+          el.classList.remove('morph-jelly');
+          void el.offsetWidth;
+          el.classList.add('morph-jelly');
+
+          const rect = el.getBoundingClientRect();
+          spawnPetalBurst(q.petalColors, rect.left + rect.width / 2, rect.top + rect.height / 2, 7);
+        }, idx * 45);
+      });
+    }
+
+    function triggerJellyEffect(q) {
+      if (effectTimeout) clearTimeout(effectTimeout);
+      clearEffectClasses();
+
+      playJellySparkleSound();
+
+      currentFloatingNodes.forEach((el, idx) => {
+        setTimeout(() => {
+          void el.offsetWidth;
+          el.classList.add('jelly-pulse');
+          const rect = el.getBoundingClientRect();
+          spawnPetalBurst(q.petalColors, rect.left + rect.width / 2, rect.top + rect.height / 2, 6);
+        }, idx * 35);
+      });
+
+      effectTimeout = setTimeout(() => {
+        clearEffectClasses();
+        effectTimeout = null;
+      }, 2800);
+    }
+
+    hintBtn.addEventListener('click', () => {
+      if (isTransitioning || mainStage.classList.contains('hidden') || victoryView.classList.contains('show')) return;
+
+      hintBtn.classList.remove('pulse-tap');
+      void hintBtn.offsetWidth;
+      hintBtn.classList.add('pulse-tap');
+
+      const q = QUESTIONS[currentIndex];
+
+      if (!jellyMode) {
+        hintPressCount += 1;
+        if (hintPressCount <= 5) {
+          triggerBreathingGlow(hintPressCount);
+        } else {
+          transformAllToJelly(q);
+        }
+      } else {
+        triggerJellyEffect(q);
+      }
+    });
+
+    /* ============================
+       7. App State & Logic
+       ============================ */
+    let currentIndex = 0;
+    let isTransitioning = false;
+
+    const letterStage = document.getElementById('letterStage');
+    const startBtn = document.getElementById('startBtn');
+    const topBar = document.getElementById('topBar');
+    const mainStage = document.getElementById('mainStage');
+    const quizCard = document.getElementById('quizCard');
+    const quizView = document.getElementById('quizView');
+    const victoryView = document.getElementById('victoryView');
+    const pikminAvatar = document.getElementById('pikminAvatar');
+    const pikminCharacter = document.getElementById('pikminCharacter');
+    const sweatDrop = document.getElementById('sweatDrop');
+    const progressPill = document.getElementById('progressPill');
+    const questionStep = document.getElementById('questionStep');
+    const questionText = document.getElementById('questionText');
+    const answerForm = document.getElementById('answerForm');
+    const answerInput = document.getElementById('answerInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const feedbackPill = document.getElementById('feedbackPill');
+    const squadParade = document.getElementById('squadParade');
+    const replayBtn = document.getElementById('replayBtn');
+    const soundBtn = document.getElementById('soundBtn');
+    const soundIconOn = document.getElementById('soundIconOn');
+    const soundIconOff = document.getElementById('soundIconOff');
+
+    function showStartingLetter() {
+      document.body.className = 'theme-intro';
+      victoryShowerActive = false;
+      currentIndex = 0;
+      hintPressCount = 0;
+      jellyMode = false;
+      hintBtn.classList.remove('jelly-unlocked');
+
+      topBar.classList.add('hidden');
+      hintBtn.classList.add('hidden');
+      mainStage.classList.add('hidden');
+      floatingItemsLayer.classList.add('hidden-layer');
+      floatingItemsLayer.innerHTML = '';
+      currentFloatingNodes = [];
+
+      letterStage.classList.remove('hidden', 'letter-exit');
+      startBtn.disabled = false;
+    }
+
+    startBtn.addEventListener('click', () => {
+      startBtn.disabled = true;
+      playStartChime();
+
+      const rect = startBtn.getBoundingClientRect();
+      spawnPetalBurst(['#ffffff', '#fde047', '#86efac', '#f9a8d4'], rect.left + rect.width / 2, rect.top + rect.height / 2, 26);
+
+      letterStage.classList.add('letter-exit');
+      setTimeout(() => {
+        letterStage.classList.add('hidden');
+        letterStage.classList.remove('letter-exit');
+        topBar.classList.remove('hidden');
+        mainStage.classList.remove('hidden');
+        loadQuestion(0);
+      }, 450);
+    });
+
+    function renderProgress() {
+      progressPill.innerHTML = '';
+      QUESTIONS.forEach((q, idx) => {
+        const slot = document.createElement('div');
+        slot.className = 'bud-slot';
+        if (idx < currentIndex) {
+          slot.classList.add('done');
+          slot.innerHTML = getFlowerSVG(q.id, 20);
+        } else if (idx === currentIndex && !victoryView.classList.contains('show')) {
+          slot.classList.add('active');
+          slot.innerHTML = getBudSVG();
+        } else {
+          slot.innerHTML = getBudSVG();
+        }
+        progressPill.appendChild(slot);
+      });
+    }
+
+    function loadQuestion(index) {
+      const q = QUESTIONS[index];
+      document.body.className = q.themeClass;
+
+      pikminAvatar.classList.remove('hidden');
+      quizView.classList.remove('hidden');
+      victoryView.classList.remove('show');
+      hintBtn.classList.remove('hidden');
+      victoryShowerActive = false;
+
+      questionStep.textContent = q.stepLabel;
+      questionText.innerHTML = q.questionHTML;
+      pikminCharacter.className = 'pikmin-figure-wrap';
+      renderPikminFigure(pikminCharacter, q.pikminType, false);
+
+      answerInput.value = '';
+      answerInput.className = 'answer-input';
+      answerInput.disabled = false;
+      submitBtn.disabled = false;
+      hideFeedback();
+      renderProgress();
+
+      quizCard.classList.remove('card-exit', 'shake', 'card-enter');
+      void quizCard.offsetWidth;
+      quizCard.classList.add('card-enter');
+
+      requestAnimationFrame(() => {
+        renderFloatingItemsForQuestion(q);
+      });
+
+      setTimeout(() => {
+        answerInput.focus();
+      }, 280);
+    }
+
+    function showFeedback(text, type) {
+      feedbackPill.textContent = text;
+      feedbackPill.className = `feedback-pill ${type} show`;
+    }
+
+    function hideFeedback() {
+      feedbackPill.className = 'feedback-pill';
+      feedbackPill.textContent = '';
+    }
+
+    function normalizeAnswer(str) {
+      return str.trim().toLowerCase().replace(/\s+/g, '');
+    }
+
+    function handleCorrect(q) {
+      isTransitioning = true;
+      answerInput.disabled = true;
+      submitBtn.disabled = true;
+      answerInput.classList.remove('input-error');
+      answerInput.classList.add('input-success');
+
+      renderPikminFigure(pikminCharacter, q.pikminType, true);
+      pikminCharacter.classList.add('happy');
+
+      showFeedback(`✨ ${q.displayFlower} bloomed!`, 'success');
+      playCorrectSound();
+
+      const rect = quizCard.getBoundingClientRect();
+      spawnPetalBurst(q.petalColors, rect.left + rect.width / 2, rect.top + 30, 48);
+
+      currentIndex++;
+      renderProgress();
+
+      setTimeout(() => {
+        quizCard.classList.remove('card-enter');
+        quizCard.classList.add('card-exit');
+
+        setTimeout(() => {
+          if (currentIndex < QUESTIONS.length) {
+            loadQuestion(currentIndex);
+          } else {
+            showVictory();
+          }
+          isTransitioning = false;
+        }, 360);
+      }, 880);
+    }
+
+    function handleWrong() {
+      playWrongSound();
+      answerInput.classList.remove('input-success');
+      answerInput.classList.add('input-error');
+
+      quizCard.classList.remove('shake', 'card-enter');
+      void quizCard.offsetWidth;
+      quizCard.classList.add('shake');
+
+      pikminCharacter.classList.remove('confused');
+      void pikminCharacter.offsetWidth;
+      pikminCharacter.classList.add('confused');
+
+      sweatDrop.classList.remove('show');
+      void sweatDrop.offsetWidth;
+      sweatDrop.classList.add('show');
+
+      const rect = answerInput.getBoundingClientRect();
+      spawnWrongPuff(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+      showFeedback('This is not the flower. Please retry.', 'error');
+
+      answerInput.focus();
+      answerInput.select();
+    }
+
+    function showVictory() {
+      document.body.className = 'theme-win';
+      pikminAvatar.classList.add('hidden');
+      quizView.classList.add('hidden');
+      hintBtn.classList.add('hidden');
+      floatingItemsLayer.classList.add('hidden-layer');
+      victoryView.classList.add('show');
+      victoryShowerActive = true;
+
+      squadParade.innerHTML = '';
+      QUESTIONS.forEach(q => {
+        const slot = document.createElement('div');
+        slot.className = 'parade-pikmin';
+        renderPikminFigure(slot, q.pikminType, true);
+        squadParade.appendChild(slot);
+      });
+
+      quizCard.classList.remove('card-exit', 'shake', 'card-enter');
+      void quizCard.offsetWidth;
+      quizCard.classList.add('card-enter');
+
+      playVictoryFanfare();
+
+      const rect = quizCard.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      spawnPetalBurst(['#ffffff', '#fde047', '#f87171', '#a78bfa', '#f9a8d4'], cx, cy - 40, 65);
+      setTimeout(() => {
+        spawnPetalBurst(['#ffffff', '#fde047', '#f87171', '#a78bfa', '#f9a8d4'], cx - 80, cy - 80, 35);
+        spawnPetalBurst(['#ffffff', '#fde047', '#f87171', '#a78bfa', '#f9a8d4'], cx + 80, cy - 80, 35);
+      }, 320);
+    }
+
+    answerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (isTransitioning) return;
+
+      const q = QUESTIONS[currentIndex];
+      const userVal = normalizeAnswer(answerInput.value);
+
+      if (!userVal) {
+        handleWrong();
+        return;
+      }
+
+      if (userVal === q.answer) {
+        handleCorrect(q);
+      } else {
+        handleWrong();
+      }
+    });
+
+    answerInput.addEventListener('input', () => {
+      if (answerInput.classList.contains('input-error')) {
+        answerInput.classList.remove('input-error');
+      }
+    });
+
+    replayBtn.addEventListener('click', () => {
+      showStartingLetter();
+    });
+
+    soundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundIconOn.classList.toggle('hidden', !soundEnabled);
+      soundIconOff.classList.toggle('hidden', soundEnabled);
+    });
+
+    // Initialize with Captain's Starting Letter
+    showStartingLetter();
+  </script>
+
+
+</body>
+</html>
